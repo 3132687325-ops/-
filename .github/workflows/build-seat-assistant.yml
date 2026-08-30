@@ -1,0 +1,37 @@
+name: Build Seat Assistant EXE
+
+on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'seat_assistant.py'
+      - '.github/workflows/build-seat-assistant.yml'
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install build dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller requests cryptography
+
+      - name: Build EXE
+        run: |
+          pyinstaller --noconfirm --clean --onefile --windowed --name ChaoxingSeatAssistant seat_assistant.py
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChaoxingSeatAssistant-Windows
+          path: dist/ChaoxingSeatAssistant.exe
+          if-no-files-found: error
+          retention-days: 1
